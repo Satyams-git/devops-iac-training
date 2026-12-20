@@ -1,0 +1,14 @@
+# STEP 5 – stop managing a resource WITHOUT deleting it in AWS
+# 1. Delete the whole  resource "aws_s3_bucket" "logs" { ... }  block from buckets.tf
+#    (and the "logs" line in outputs.tf)
+# 2. Copy this file to the lab folder as removed.tf
+# 3. terraform plan   ->   "will no longer be managed by Terraform", 0 to destroy
+# 4. terraform apply  ->   the bucket still exists in S3, but is gone from the state
+
+removed {
+  from = aws_s3_bucket.logs
+
+  lifecycle {
+    destroy = false
+  }
+}

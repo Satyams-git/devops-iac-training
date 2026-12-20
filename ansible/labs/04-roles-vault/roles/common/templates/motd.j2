@@ -1,0 +1,11 @@
+==================================================
+ {{ inventory_hostname | upper }}  (managed by Ansible)
+ Environment : {{ env_name }}
+ Installed tools:
+{% for pkg in common_packages %}
+   - {{ pkg }}
+{% endfor %}
+{% if app_name is defined %}
+ App         : {{ app_name }} -> port {{ app_host_port }}
+{% endif %}
+==================================================

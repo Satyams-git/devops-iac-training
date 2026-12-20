@@ -1,0 +1,7 @@
+---
+- name: Install packages on Debian/Ubuntu
+  ansible.builtin.apt:
+    name: "{{ os_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600

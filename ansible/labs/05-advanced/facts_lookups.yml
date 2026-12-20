@@ -1,0 +1,44 @@
+---
+# Part 4 – set_fact, lookups, custom (local) facts
+# Run: ansible-playbook facts_lookups.yml
+- name: Facts and lookups
+  hosts: workers
+  become: true
+
+  tasks:
+    - name: Compute values with set_fact
+      ansible.builtin.set_fact:
+        ram_gb: "{{ (ansible_facts['memtotal_mb'] / 1024) | round(1) }}"
+        size_class: "{{ 'small' if ansible_facts['memtotal_mb'] < 2048 else 'large' }}"
+
+    - name: Show the computed facts
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ ram_gb }} GB RAM -> {{ size_class }}"
+
+    # Lookups always run on the CONTROL node (the master), not on the worker
+    - name: Lookups read data on the master
+      ansible.builtin.debug:
+        msg:
+          - "Master user (env lookup): {{ lookup('ansible.builtin.env', 'USER') }}"
+          - "Master date (pipe lookup): {{ lookup('ansible.builtin.pipe', 'date +%F') }}"
+          - "Fact file first line (file lookup): {{ lookup('ansible.builtin.file', 'files/app.fact').splitlines()[0] }}"
+
+    - name: Create the custom facts folder
+      ansible.builtin.file:
+        path: /etc/ansible/facts.d
+        state: directory
+        mode: "0755"
+
+    - name: Install a custom fact file
+      ansible.builtin.copy:
+        src: files/app.fact
+        dest: /etc/ansible/facts.d/app.fact
+        mode: "0644"
+
+    - name: Re-read facts so the new local fact is visible
+      ansible.builtin.setup:
+        filter: ansible_local
+
+    - name: Use the custom fact
+      ansible.builtin.debug:
+        msg: "App {{ ansible_local['app']['app']['name'] }} owned by team {{ ansible_local['app']['app']['team'] }}"

@@ -1,0 +1,25 @@
+---
+# First full deployment of all web servers
+# Run: ansible-playbook site.yml --ask-vault-pass
+- name: Configure the web servers
+  hosts: web
+  become: true
+  gather_facts: false   # facts are gathered after the server is reachable
+
+  pre_tasks:
+    - name: Wait for SSH on new servers
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Gather facts
+      ansible.builtin.setup:
+
+  roles:
+    - common
+    - role: nginx
+      vars:
+        nginx_upstream_port: "{{ app_port }}"
+    - app
+
+- name: Check the application through the load balancer
+  ansible.builtin.import_playbook: verify.yml

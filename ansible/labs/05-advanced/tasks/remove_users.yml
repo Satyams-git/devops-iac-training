@@ -1,0 +1,9 @@
+---
+- name: Remove demo users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: absent
+    remove: true
+  loop: "{{ team_users }}"
+  loop_control:
+    label: "{{ item.name }}"

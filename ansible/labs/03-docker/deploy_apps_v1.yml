@@ -1,0 +1,72 @@
+---
+# Version 1 – command module + when + ignore_errors
+# Deliberately NOT idempotent: it is here to show the problem. Use v2 in real life.
+# Run: ansible-playbook deploy_apps_v1.yml
+- name: Install Docker and deploy the apps (v1)
+  hosts: workers
+  become: true
+
+  vars:
+    docker_user: ubuntu
+    worker1_image: "nginxdemos/hello:latest"
+    worker1_name: "hello-app"
+    worker1_port: 8081
+    worker1_container_port: 80
+    worker2_image: "traefik/whoami:latest"
+    worker2_name: "whoami-app"
+    worker2_port: 8082
+    worker2_container_port: 80
+
+  tasks:
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Docker and enable it at boot
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add the user to the docker group
+      user:
+        name: "{{ docker_user }}"
+        groups: docker
+        append: true
+
+    - name: Pull the hello-app image on worker1
+      command: docker pull {{ worker1_image }}
+      when: inventory_hostname == "worker1"
+
+    - name: Pull the whoami-app image on worker2
+      command: docker pull {{ worker2_image }}
+      when: inventory_hostname == "worker2"
+
+    - name: Remove the old hello-app container on worker1 (if any)
+      command: docker rm -f {{ worker1_name }}
+      ignore_errors: true
+      when: inventory_hostname == "worker1"
+
+    - name: Remove the old whoami-app container on worker2 (if any)
+      command: docker rm -f {{ worker2_name }}
+      ignore_errors: true
+      when: inventory_hostname == "worker2"
+
+    - name: Run hello-app on worker1
+      command: >
+        docker run -d
+        --name {{ worker1_name }}
+        -p {{ worker1_port }}:{{ worker1_container_port }}
+        {{ worker1_image }}
+      when: inventory_hostname == "worker1"
+
+    - name: Run whoami-app on worker2
+      command: >
+        docker run -d
+        --name {{ worker2_name }}
+        -p {{ worker2_port }}:{{ worker2_container_port }}
+        {{ worker2_image }}
+      when: inventory_hostname == "worker2"

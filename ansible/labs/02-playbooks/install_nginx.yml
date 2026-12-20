@@ -1,0 +1,23 @@
+---
+# Playbook 1 – install nginx (watch idempotency: run it twice)
+# Run: ansible-playbook install_nginx.yml
+- name: Install nginx on the workers
+  hosts: workers
+  become: true
+
+  tasks:
+    - name: Update the APT cache (at most once per hour)
+      apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Start nginx and enable it at boot
+      service:
+        name: nginx
+        state: started
+        enabled: true

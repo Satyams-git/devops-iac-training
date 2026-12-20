@@ -1,0 +1,16 @@
+# Dynamic inventory: asks AWS which servers exist – no IPs written anywhere.
+# Needs on the control node:  boto3 + botocore, and AWS credentials (aws configure).
+# Test:  ansible-inventory -i inventory/aws_ec2.yml --graph
+# Use:   ansible-playbook -i inventory/aws_ec2.yml site.yml
+plugin: amazon.aws.aws_ec2
+regions:
+  - ap-south-1
+filters:
+  tag:Project: iac-capstone
+  instance-state-name: running
+hostnames:
+  - tag:Name
+compose:
+  ansible_host: public_ip_address
+groups:
+  web: "tags.Role == 'web'"

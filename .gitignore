@@ -1,0 +1,56 @@
+# ---------- Terraform ----------
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+tf-debug.log
+apply.log
+rendered/
+# Keep .terraform.lock.hcl out of the training repo: each learner runs `terraform init` fresh
+.terraform.lock.hcl
+
+# ---------- SSH keys / secrets ----------
+mykey
+mykey.pub
+my_key
+my_key.pub
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*accessKeys*.csv
+*credentials*.csv
+.env
+.env.*
+
+# ---------- Ansible ----------
+*.retry
+.vault_pass
+.vault_pass.txt
+vault_pass*
+.vault-password*
+inventory.generated.ini
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---------- OS / editors ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+~$*

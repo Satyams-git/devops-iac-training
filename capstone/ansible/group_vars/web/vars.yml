@@ -1,0 +1,15 @@
+---
+app_name: flaskapp
+app_user: flaskapp
+app_dir: /opt/flaskapp
+app_port: 8000
+app_workers: 2
+
+# Change these to see a rolling update (or pass with -e)
+app_version: "1.0.0"
+app_color: "#2563eb"
+
+app_environment: production
+
+# The real value lives in the encrypted vault.yml
+app_secret_key: "{{ vault_app_secret_key }}"

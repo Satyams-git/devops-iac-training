@@ -1,0 +1,13 @@
+# Managed by Ansible – do not edit by hand, run deploy_site.yml instead
+server {
+    listen {{ nginx_port }} default_server;
+    listen [::]:{{ nginx_port }} default_server;
+
+    root {{ web_root }};
+    index index.html;
+    server_name _;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

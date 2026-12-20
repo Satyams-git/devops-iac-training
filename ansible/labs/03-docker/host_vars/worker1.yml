@@ -1,0 +1,6 @@
+---
+# Variables for worker1 only – the file name must match the inventory alias
+app_name: hello-app
+app_image: "nginxdemos/hello:latest"
+app_host_port: 8081
+app_container_port: 80

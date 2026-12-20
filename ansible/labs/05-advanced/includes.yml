@@ -1,0 +1,32 @@
+---
+# Part 2 – import_tasks (static) vs include_tasks (dynamic)
+# Run: ansible-playbook includes.yml
+- name: Reusing task files
+  hosts: workers
+  become: true
+
+  vars:
+    os_packages:
+      - jq
+      - unzip
+    team_users:
+      - name: dev1
+      - name: dev2
+        shell: /bin/sh
+
+  tasks:
+    # include_tasks: the file name is decided at run time -> can use facts
+    - name: Install packages for this OS family
+      ansible.builtin.include_tasks: "tasks/{{ ansible_facts['os_family'] | lower }}.yml"
+
+    # include_tasks with a loop: the same file once per item
+    - name: Create the team users
+      ansible.builtin.include_tasks: tasks/create_user.yml
+      loop: "{{ team_users }}"
+      loop_control:
+        loop_var: user_item
+
+    # import_tasks: copied in when the playbook is parsed -> shows in --list-tasks
+    - name: Remove the team users again (cleanup of this demo)
+      ansible.builtin.import_tasks: tasks/remove_users.yml
+      tags: cleanup

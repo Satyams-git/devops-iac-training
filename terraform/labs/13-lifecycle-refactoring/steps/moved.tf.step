@@ -1,0 +1,10 @@
+# STEP 4 – rename without destroying
+# 1. In buckets.tf rename   resource "aws_s3_bucket" "data"   ->   resource "aws_s3_bucket" "app_data"
+#    and update every reference: aws_s3_bucket.data.id -> aws_s3_bucket.app_data.id (versioning, object, output)
+# 2. Copy this file to the lab folder as moved.tf
+# 3. terraform plan   ->   "has moved to aws_s3_bucket.app_data" and 0 to destroy
+
+moved {
+  from = aws_s3_bucket.data
+  to   = aws_s3_bucket.app_data
+}

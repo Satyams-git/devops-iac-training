@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars
+# Your public IP:  curl -s ifconfig.me
+admin_cidr = "49.36.10.20/32"
+
+# public_key_path  = "~/.ssh/capstone-key.pub"
+# private_key_path = "~/.ssh/capstone-key"
+# web_count        = 2

@@ -1,0 +1,14 @@
+---
+- name: Run the app container (secret from the vault)
+  community.docker.docker_container:
+    name: "{{ app_name }}"
+    image: "{{ app_image }}"
+    pull: always
+    state: started
+    restart_policy: "{{ app_restart_policy }}"
+    published_ports:
+      - "{{ app_host_port }}:{{ app_container_port }}"
+    env:
+      APP_ENV: "{{ env_name }}"
+      APP_SECRET: "{{ app_secret }}"
+  no_log: true

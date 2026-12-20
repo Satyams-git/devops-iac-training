@@ -1,0 +1,17 @@
+---
+- name: Wait for cloud-init (it may still be running apt on a new server)
+  ansible.builtin.command: cloud-init status --wait
+  register: common_cloud_init
+  changed_when: false
+  failed_when: common_cloud_init.rc not in [0, 2] # 2 = finished with warnings
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Set the time zone
+  community.general.timezone:
+    name: "{{ common_timezone }}"

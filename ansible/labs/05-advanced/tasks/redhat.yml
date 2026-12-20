@@ -1,0 +1,5 @@
+---
+- name: Install packages on RHEL/Amazon Linux
+  ansible.builtin.dnf:
+    name: "{{ os_packages }}"
+    state: present

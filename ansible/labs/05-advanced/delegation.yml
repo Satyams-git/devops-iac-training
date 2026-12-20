@@ -1,0 +1,43 @@
+---
+# Part 3 – delegate_to, run_once, wait_for, hostvars
+# Run: ansible-playbook delegation.yml
+- name: Delegation and coordination
+  hosts: workers
+  become: true
+
+  tasks:
+    - name: Make sure nginx is installed and running
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Wait until port 80 answers on each worker
+      ansible.builtin.wait_for:
+        port: 80
+        host: "{{ ansible_facts['default_ipv4']['address'] }}"
+        timeout: 60
+      delegate_to: localhost
+      become: false
+
+    - name: Check each worker's web page FROM the master
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+
+    - name: Write one report about ALL workers on the master (runs once)
+      ansible.builtin.copy:
+        dest: /tmp/fleet-report.txt
+        mode: "0644"
+        content: |
+          Fleet report
+          {% for h in ansible_play_hosts %}
+          {% set f = hostvars[h]['ansible_facts'] %}
+          {{ h }}: {{ f['distribution'] }} {{ f['distribution_version'] }}, {{ f['memtotal_mb'] }} MB RAM, IP {{ hostvars[h]['ansible_host'] }}
+          {% endfor %}
+      delegate_to: localhost
+      run_once: true
+      become: false

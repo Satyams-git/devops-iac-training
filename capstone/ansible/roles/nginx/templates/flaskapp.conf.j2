@@ -1,0 +1,20 @@
+# Managed by Ansible (role: nginx)
+upstream flaskapp {
+    server 127.0.0.1:{{ nginx_upstream_port }};
+}
+
+server {
+    listen {{ nginx_listen_port }} default_server;
+    server_name _;
+
+    access_log /var/log/nginx/flaskapp.access.log;
+
+    location / {
+        proxy_pass         http://flaskapp;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+    }
+}

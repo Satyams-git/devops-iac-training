@@ -1,0 +1,6 @@
+---
+common_packages:
+  - python3-venv
+  - curl
+  - htop
+common_timezone: Asia/Kolkata

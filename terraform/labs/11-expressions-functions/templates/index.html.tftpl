@@ -1,0 +1,10 @@
+<html>
+  <body>
+    <h1>${project} (${upper(env)})</h1>
+    <ul>
+%{ for name, email in team ~}
+      <li>${title(name)} - ${email}</li>
+%{ endfor ~}
+    </ul>
+  </body>
+</html>

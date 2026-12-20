@@ -1,0 +1,32 @@
+---
+# Remove what this lab created
+# Run: ansible-playbook cleanup.yml
+- name: Clean up the advanced lab
+  hosts: workers
+  become: true
+
+  tasks:
+    - name: Remove demo files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /tmp/monitoring-install.log
+        - /etc/ansible/facts.d/app.fact
+
+    - name: Remove demo users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: absent
+        remove: true
+      loop:
+        - dev1
+        - dev2
+
+    - name: Remove the fleet report on the master
+      ansible.builtin.file:
+        path: /tmp/fleet-report.txt
+        state: absent
+      delegate_to: localhost
+      run_once: true
+      become: false

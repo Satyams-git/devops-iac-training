@@ -1,0 +1,5 @@
+---
+# Collections needed by this project.
+# Install: ansible-galaxy collection install -r requirements.yml
+collections:
+  - name: community.docker

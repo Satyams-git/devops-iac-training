@@ -1,0 +1,5 @@
+---
+collections:
+  - name: amazon.aws        # aws_ec2 dynamic inventory
+  - name: community.aws     # elb_target (rolling update)
+  - name: community.general # timezone

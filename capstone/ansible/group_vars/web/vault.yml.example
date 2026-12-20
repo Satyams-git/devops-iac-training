@@ -1,0 +1,4 @@
+---
+# EXAMPLE ONLY. Create the real encrypted file with:
+#   ansible-vault create group_vars/web/vault.yml
+vault_app_secret_key: "replace-with-a-long-random-string"

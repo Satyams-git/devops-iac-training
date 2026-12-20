@@ -1,0 +1,47 @@
+---
+# Playbook 2 – website: template + variables + handler + tags
+# Run:              ansible-playbook deploy_site.yml
+# Page only:        ansible-playbook deploy_site.yml --tags deploy
+# Different port:   ansible-playbook deploy_site.yml -e nginx_port=8085
+- name: Deploy the website to the workers
+  hosts: workers
+  become: true
+
+  vars:
+    web_root: /var/www/html
+    nginx_port: 80
+    site_title: "Deployed with Ansible"
+
+  tasks:
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create the nginx site config from a template
+      template:
+        src: templates/nginx-site.conf.j2
+        dest: /etc/nginx/sites-available/default
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Create the index page from a template
+      template:
+        src: templates/index.html.j2
+        dest: "{{ web_root }}/index.html"
+        mode: "0644"
+      tags: deploy
+
+    - name: Start nginx and enable it at boot
+      service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload nginx
+      service:
+        name: nginx
+        state: reloaded

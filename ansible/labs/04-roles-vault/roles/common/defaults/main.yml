@@ -1,0 +1,6 @@
+---
+common_packages:
+  - git
+  - curl
+  - tree
+  - vim

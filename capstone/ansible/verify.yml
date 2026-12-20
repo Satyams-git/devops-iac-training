@@ -1,0 +1,33 @@
+---
+# Calls the load balancer several times and shows which server answered.
+# Run: ansible-playbook verify.yml
+- name: Verify through the load balancer
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    verify_requests: 6
+
+  tasks:
+    - name: Call /api/info through the ALB
+      ansible.builtin.uri:
+        url: "http://{{ alb_dns_name }}/api/info"
+        return_content: true
+      register: alb_calls
+      loop: "{{ range(verify_requests) | list }}"
+      retries: 12
+      delay: 10
+      until: alb_calls.status == 200
+
+    - name: Show which server answered each request
+      ansible.builtin.debug:
+        msg: "{{ alb_calls.results | map(attribute='json') | map(attribute='hostname') | list }}"
+
+    - name: Show the versions that answered
+      ansible.builtin.debug:
+        msg: "{{ alb_calls.results | map(attribute='json') | map(attribute='version') | unique | list }}"
+
+    - name: App URL
+      ansible.builtin.debug:
+        msg: "Open http://{{ alb_dns_name }}"

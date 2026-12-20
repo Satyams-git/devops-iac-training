@@ -1,0 +1,20 @@
+# ------------------------------------------------------------------
+# LEGACY (old method) - only for understanding / interviews.
+# In Terraform 1.10+, S3 handles locking by itself (use_lockfile = true),
+# and DynamoDB based locking is deprecated.
+# To use it, rename this file to dynamodb.tf.
+# ------------------------------------------------------------------
+resource "aws_dynamodb_table" "tf_lock_table" {
+  name         = "tf-lock-table"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "LockID"
+
+  attribute {
+    name = "LockID"
+    type = "S"
+  }
+
+  tags = {
+    Name = "tf-lock-table"
+  }
+}

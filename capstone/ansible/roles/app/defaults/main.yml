@@ -1,0 +1,10 @@
+---
+app_name: flaskapp
+app_user: flaskapp
+app_dir: /opt/flaskapp
+app_port: 8000
+app_workers: 2
+app_version: "dev"
+app_color: "#2563eb"
+app_environment: development
+app_source_dir: "{{ playbook_dir }}/../app/"

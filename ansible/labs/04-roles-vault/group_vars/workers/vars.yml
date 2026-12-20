@@ -1,0 +1,6 @@
+---
+# Variables for every host in the "workers" group
+env_name: training
+
+# Never write the secret here – it comes from the encrypted vault.yml
+app_secret: "{{ vault_app_secret }}"

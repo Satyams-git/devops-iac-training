@@ -1,0 +1,16 @@
+---
+# Run all parts in order: ansible-playbook site.yml
+- name: Part 1 - error handling
+  ansible.builtin.import_playbook: error_handling.yml
+
+- name: Part 2 - includes and imports
+  ansible.builtin.import_playbook: includes.yml
+
+- name: Part 3 - delegation
+  ansible.builtin.import_playbook: delegation.yml
+
+- name: Part 4 - facts and lookups
+  ansible.builtin.import_playbook: facts_lookups.yml
+
+- name: Part 5 - rolling changes
+  ansible.builtin.import_playbook: rolling.yml

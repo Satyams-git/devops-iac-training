@@ -1,0 +1,6 @@
+---
+- name: Create user {{ user_item.name }}
+  ansible.builtin.user:
+    name: "{{ user_item.name }}"
+    shell: "{{ user_item.shell | default('/bin/bash') }}"
+    state: present

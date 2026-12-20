@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IaC Capstone – {{ info.hostname }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1f2933; }
+    header { background: {{ color }}; color: #fff; padding: 24px 32px; }
+    header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    main { max-width: 720px; margin: 32px auto; background: #fff; border-radius: 10px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 24px 32px; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 10px 4px; border-bottom: 1px solid #e4e7eb; }
+    td:first-child { color: #616e7c; width: 40%; }
+    .big { font-size: 1.3rem; font-weight: 600; }
+    footer { text-align: center; color: #9aa5b1; font-size: .85rem; margin: 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Terraform + Ansible Capstone</h1>
+    <div>Provisioned by Terraform · configured by Ansible · served by Flask + gunicorn behind nginx and an AWS ALB</div>
+  </header>
+  <main>
+    <table>
+      <tr><td>Served by (hostname)</td><td class="big">{{ info.hostname }}</td></tr>
+      <tr><td>Private IP</td><td>{{ info.private_ip }}</td></tr>
+      <tr><td>App version</td><td class="big">{{ info.version }}</td></tr>
+      <tr><td>Environment</td><td>{{ info.environment }}</td></tr>
+      <tr><td>Secret fingerprint (from Ansible Vault)</td><td><code>{{ info.secret_fingerprint }}</code></td></tr>
+      <tr><td>App started (UTC)</td><td>{{ info.started_at }}</td></tr>
+    </table>
+  </main>
+  <footer>Refresh the page – the load balancer sends you to the other server.</footer>
+</body>
+</html>

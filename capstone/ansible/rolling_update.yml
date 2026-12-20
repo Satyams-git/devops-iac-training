@@ -1,0 +1,40 @@
+---
+# Zero-downtime update: one server at a time, taken out of the load balancer first.
+# Run: ansible-playbook rolling_update.yml -e app_version=2.0.0 -e app_color=#16a34a
+- name: Rolling update of the app
+  hosts: web
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+
+  pre_tasks:
+    - name: Take this server out of the load balancer (waits for draining)
+      community.aws.elb_target:
+        target_group_arn: "{{ target_group_arn }}"
+        target_id: "{{ instance_id }}"
+        target_port: 80
+        region: "{{ aws_region }}"
+        state: absent
+        target_status: unused
+        target_status_timeout: 120
+      delegate_to: localhost
+      become: false
+
+  roles:
+    - app
+
+  post_tasks:
+    - name: Put the server back into the load balancer and wait until healthy
+      community.aws.elb_target:
+        target_group_arn: "{{ target_group_arn }}"
+        target_id: "{{ instance_id }}"
+        target_port: 80
+        region: "{{ aws_region }}"
+        state: present
+        target_status: healthy
+        target_status_timeout: 180
+      delegate_to: localhost
+      become: false
+
+- name: Check the application through the load balancer
+  ansible.builtin.import_playbook: verify.yml

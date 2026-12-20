@@ -1,0 +1,6 @@
+---
+# EXAMPLE ONLY – do not rename this file to vault.yml.
+# Create the real, encrypted file with:
+#   ansible-vault create group_vars/workers/vault.yml
+# and put this line inside:
+vault_app_secret: "change-me-123"

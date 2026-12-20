@@ -1,0 +1,36 @@
+---
+# Part 5 – rolling changes: serial, max_fail_percentage, async
+# Run: ansible-playbook rolling.yml
+- name: Rolling restart, one worker at a time
+  hosts: workers
+  become: true
+  serial: 1                  # one host per batch; can also be "50%" or [1, 5, "100%"]
+  max_fail_percentage: 0     # stop the whole rollout if any host fails
+  order: inventory
+
+  tasks:
+    - name: Announce the batch
+      ansible.builtin.debug:
+        msg: "Now updating {{ inventory_hostname }} (batch hosts: {{ ansible_play_batch }})"
+
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+    - name: Wait until the site answers again before moving on
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+      register: health
+      retries: 10
+      delay: 3
+      until: health.status == 200
+
+    - name: A long task in the background (async + poll)
+      ansible.builtin.command: sleep 15
+      async: 60   # allow up to 60 seconds
+      poll: 5     # check every 5 seconds
+      changed_when: false

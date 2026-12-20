@@ -1,0 +1,16 @@
+# Terraform local folders
+.terraform/
+**/.terraform/*
+
+# State files (contain sensitive data - never commit them)
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# SSH keys - never share or commit the private key
+mykey
+my_key
+*.pem
+
+# NOTE: DO commit .terraform.lock.hcl (it locks the provider versions)

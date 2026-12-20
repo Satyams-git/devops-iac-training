@@ -1,0 +1,42 @@
+---
+# Version 2 – host_vars + docker_container module (idempotent)
+# Each worker's app settings come from host_vars/<worker>.yml – no "when" needed.
+# Run: ansible-playbook deploy_apps_v2.yml
+- name: Install Docker and deploy the apps (v2)
+  hosts: workers
+  become: true
+
+  vars:
+    docker_user: ubuntu
+
+  tasks:
+    - name: Install Docker and python3-requests
+      apt:
+        name:
+          - docker.io
+          - python3-requests
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Docker and enable it at boot
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add the user to the docker group
+      user:
+        name: "{{ docker_user }}"
+        groups: docker
+        append: true
+
+    - name: Run the app container (values from host_vars)
+      community.docker.docker_container:
+        name: "{{ app_name }}"
+        image: "{{ app_image }}"
+        pull: always
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "{{ app_host_port }}:{{ app_container_port }}"

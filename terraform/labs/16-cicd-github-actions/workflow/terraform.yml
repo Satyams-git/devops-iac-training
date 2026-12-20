@@ -1,0 +1,123 @@
+# Copy this file to  .github/workflows/terraform.yml  in YOUR repository.
+# It works on the Terraform code in the folder set in TF_DIR.
+#
+# Pull request -> fmt, validate, tflint, plan (shown in the job summary)
+# Merge to main -> apply, after a reviewer approves the "production" environment
+#
+# Needs: repository secret AWS_ROLE_ARN, and an environment named "production"
+#        with "Required reviewers" (Settings -> Environments).
+
+name: terraform
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "terraform/labs/16-cicd-github-actions/infra/**"
+  push:
+    branches: [main]
+    paths:
+      - "terraform/labs/16-cicd-github-actions/infra/**"
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # needed to request the OIDC token
+  contents: read
+
+env:
+  TF_DIR: terraform/labs/16-cicd-github-actions/infra
+  AWS_REGION: ap-south-1
+  TF_IN_AUTOMATION: "true"
+
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: false   # never cancel a running apply
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.TF_DIR }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.14"   # any 1.10+ works
+          terraform_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@v6
+
+      - name: Configure AWS credentials (OIDC - no access keys)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      - name: terraform validate
+        run: terraform validate
+
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --format compact
+
+      - name: terraform plan
+        run: |
+          terraform plan -input=false -no-color -out=tfplan
+          terraform show -no-color tfplan > plan.txt
+          {
+            echo "## Terraform plan"
+            echo '```'
+            cat plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          # the lock file too, so apply uses exactly the provider versions the plan used
+          path: |
+            ${{ env.TF_DIR }}/tfplan
+            ${{ env.TF_DIR }}/.terraform.lock.hcl
+          include-hidden-files: true
+          retention-days: 5
+
+  apply:
+    needs: plan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production   # waits here for a reviewer's approval
+    defaults:
+      run:
+        working-directory: ${{ env.TF_DIR }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.14"
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: ${{ env.TF_DIR }}
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      - name: terraform apply (the reviewed plan)
+        run: terraform apply -input=false tfplan

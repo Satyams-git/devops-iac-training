@@ -1,0 +1,51 @@
+---
+# Part 1 – block / rescue / always, failed_when, ignore_errors done right
+# Run: ansible-playbook error_handling.yml
+- name: Error handling with block, rescue and always
+  hosts: workers
+  become: true
+
+  vars:
+    preferred_package: monitoring-agent-that-does-not-exist
+    fallback_package: htop
+
+  tasks:
+    - name: Install the monitoring tool (with a fallback)
+      block:
+        - name: Try the preferred package
+          ansible.builtin.apt:
+            name: "{{ preferred_package }}"
+            state: present
+            update_cache: true
+            cache_valid_time: 3600
+
+        - name: This task is skipped when the one above fails
+          ansible.builtin.debug:
+            msg: "Preferred package installed"
+
+      rescue:
+        - name: Explain what failed (ansible_failed_task / ansible_failed_result)
+          ansible.builtin.debug:
+            msg: "Task '{{ ansible_failed_task.name }}' failed - installing {{ fallback_package }} instead"
+
+        - name: Install the fallback package
+          ansible.builtin.apt:
+            name: "{{ fallback_package }}"
+            state: present
+
+      always:
+        - name: Write a status file (runs on success AND failure)
+          ansible.builtin.copy:
+            dest: /tmp/monitoring-install.log
+            content: "Monitoring install attempted on {{ inventory_hostname }}\n"
+            mode: "0644"
+
+    - name: Check if a config file exists - grep exit code 1 is not an error
+      ansible.builtin.command: grep -c "PermitRootLogin" /etc/ssh/sshd_config
+      register: grep_result
+      changed_when: false
+      failed_when: grep_result.rc not in [0, 1]
+
+    - name: Show the grep result
+      ansible.builtin.debug:
+        msg: "PermitRootLogin lines: {{ grep_result.stdout }} (rc={{ grep_result.rc }})"

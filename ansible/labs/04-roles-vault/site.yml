@@ -1,0 +1,11 @@
+---
+# Complete setup with roles
+# Run: ansible-playbook site.yml --ask-vault-pass
+- name: Complete setup of the workers (roles)
+  hosts: workers
+  become: true
+
+  roles:
+    - common
+    - docker
+    - app

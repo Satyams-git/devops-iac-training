@@ -1,0 +1,75 @@
+---
+- name: Create the app system user
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: Create the app folder
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0755"
+
+- name: Copy the application code
+  ansible.builtin.copy:
+    src: "{{ app_source_dir }}"
+    dest: "{{ app_dir }}/"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "u=rwX,g=rX,o=rX"
+  notify: Restart app
+
+- name: Install Python dependencies into a virtualenv
+  ansible.builtin.pip:
+    requirements: "{{ app_dir }}/requirements.txt"
+    virtualenv: "{{ app_dir }}/venv"
+    virtualenv_command: python3 -m venv
+  notify: Restart app
+
+- name: Write the environment file (contains the secret)
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: "/etc/{{ app_name }}.env"
+    owner: root
+    group: "{{ app_user }}"
+    mode: "0640"
+  no_log: true
+  notify: Restart app
+
+- name: Install the systemd service
+  ansible.builtin.template:
+    src: app.service.j2
+    dest: "/etc/systemd/system/{{ app_name }}.service"
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart app
+
+- name: Start the app and enable it at boot
+  ansible.builtin.systemd_service:
+    name: "{{ app_name }}"
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Apply pending restarts now (before the health check)
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for gunicorn to listen
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ app_port }}"
+    timeout: 30
+
+- name: Health check through nginx on the server itself
+  ansible.builtin.uri:
+    url: "http://127.0.0.1/health"
+    return_content: true
+  register: app_health
+  retries: 10
+  delay: 2
+  until: app_health.status == 200 and app_health.json.version == app_version

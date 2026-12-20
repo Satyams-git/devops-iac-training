@@ -1,0 +1,35 @@
+---
+# Playbook 4 – install several packages with a loop, then verify with register
+# Run: ansible-playbook install_packages.yml
+- name: Install several packages
+  hosts: workers
+  become: true
+
+  vars:
+    tools:
+      - git
+      - curl
+      - tree
+      - vim
+
+  tasks:
+    - name: Install packages (loop)
+      apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      loop: "{{ tools }}"
+
+    - name: Verify the packages
+      command: "which {{ item }}"
+      loop: "{{ tools }}"
+      register: which_result
+      changed_when: false
+
+    - name: Show the verification result
+      debug:
+        msg: "{{ item.item }} -> {{ item.stdout }}"
+      loop: "{{ which_result.results }}"
+      loop_control:
+        label: "{{ item.item }}"

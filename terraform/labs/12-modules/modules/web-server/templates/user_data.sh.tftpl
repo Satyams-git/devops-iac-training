@@ -1,0 +1,11 @@
+#!/bin/bash
+apt-get update -y
+apt-get install -y apache2
+systemctl enable --now apache2
+cat > /var/www/html/index.html <<HTML
+<html><body>
+<h1>${name}</h1>
+<p>${message}</p>
+<p>Served by $(hostname)</p>
+</body></html>
+HTML

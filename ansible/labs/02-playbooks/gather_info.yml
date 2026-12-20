@@ -1,0 +1,34 @@
+---
+# Playbook 3 – facts, register, debug, when
+# Run: ansible-playbook gather_info.yml
+- name: Collect server information
+  hosts: workers
+  gather_facts: true
+
+  tasks:
+    - name: Show OS, RAM and CPU (from facts)
+      debug:
+        msg: >-
+          {{ inventory_hostname }} ->
+          {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }},
+          RAM {{ ansible_facts['memtotal_mb'] }} MB,
+          CPU {{ ansible_facts['processor_vcpus'] }}
+
+    - name: Run uptime and save the output
+      command: uptime -p
+      register: uptime_result
+      changed_when: false
+
+    - name: Show the saved output
+      debug:
+        var: uptime_result.stdout
+
+    - name: Message only on Ubuntu servers
+      debug:
+        msg: "This is an Ubuntu server - we use the apt module"
+      when: ansible_facts['distribution'] == "Ubuntu"
+
+    - name: Low memory warning (less than 2 GB)
+      debug:
+        msg: "{{ inventory_hostname }} has little RAM - do not run big apps here"
+      when: ansible_facts['memtotal_mb'] < 2048

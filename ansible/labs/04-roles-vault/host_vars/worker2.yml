@@ -1,0 +1,6 @@
+---
+# Variables for worker2 only
+app_name: whoami-app
+app_image: "traefik/whoami:latest"
+app_host_port: 8082
+app_container_port: 80

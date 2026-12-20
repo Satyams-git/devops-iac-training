@@ -1,0 +1,21 @@
+---
+# Remove the app containers
+# Run: ansible-playbook cleanup_apps.yml
+- name: Remove the app containers
+  hosts: workers
+  become: true
+
+  tasks:
+    - name: Stop and remove the app container
+      community.docker.docker_container:
+        name: "{{ app_name }}"
+        state: absent
+
+    - name: List remaining containers
+      command: docker ps -a
+      register: ps_result
+      changed_when: false
+
+    - name: Show the docker ps -a output
+      debug:
+        var: ps_result.stdout_lines

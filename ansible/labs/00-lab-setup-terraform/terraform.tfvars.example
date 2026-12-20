@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars and set your own path
+public_key_path = "C:/Users/YourName/ansible-lab/ansible-key.pub"
+# ssh_cidr      = "49.36.x.x/32"   # your public IP (curl ifconfig.me)
+# instance_type = "t2.micro"       # if t3.micro is not Free Tier for your account

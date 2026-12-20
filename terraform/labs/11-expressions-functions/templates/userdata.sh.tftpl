@@ -1,0 +1,12 @@
+#!/bin/bash
+# Rendered by Terraform for environment: ${environment}
+apt-get update -y
+%{ for p in packages ~}
+apt-get install -y ${p}
+%{ endfor ~}
+%{ if environment == "prod" ~}
+echo "Production server - extra monitoring enabled"
+%{ else ~}
+echo "Non-production server"
+%{ endif ~}
+echo "Open ports: ${join(", ", web_ports)}"
